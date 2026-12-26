@@ -18,8 +18,8 @@ function Counter() {
   const [count, setCount] = useState(0)
   return (
     <div>
-      <p>计数：{count}</p>
-      <button onClick={() => setCount(count + 1)}>增加</button>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
     </div>
   )
 }
@@ -35,7 +35,7 @@ function App() {
 }
 
 const root = document.getElementById('root')
-render(<App />, root)
+render(<App />, root!)
 ```
 
 ## `render()`
@@ -49,6 +49,10 @@ render(<Component />, container)
 You can view the complete example code here: [Counter example](https://github.com/honojs/examples/tree/main/hono-vite-jsx).
 
 ## 与 React 兼容的 Hooks
+
+::: tip
+编写新代码时，请尽量使用[信号](/docs/guides/jsx-signal)。从 v5 开始，钩子停止添加新功能；`useState()` 等可被信号替代的钩子未来可能弃用。参阅[讨论](https://github.com/honojs/hono/issues/5706)。
+:::
 
 hono/jsx/dom 拥有与 React 兼容或部分兼容的 Hooks。你可以通过查看 [React 文档](https://react.dev/reference/react/hooks) 来了解这些 API。
 
@@ -132,8 +136,7 @@ export default function App() {
 
 ```tsx
 import { useState, startViewTransition } from 'hono/jsx'
-import { viewTransition } from 'hono/jsx/dom/css'
-import { css, keyframes, Style } from 'hono/css'
+import { css, keyframes, Style, viewTransition } from 'hono/css'
 
 const rotate = keyframes`
   from {
@@ -166,7 +169,7 @@ export default function App() {
           )
         }
       >
-        点击！
+        Click!
       </button>
       <div>
         {!showLargeImage ? (
@@ -201,8 +204,7 @@ export default function App() {
 
 ```tsx
 import { useState, useViewTransition } from 'hono/jsx'
-import { viewTransition } from 'hono/jsx/dom/css'
-import { css, keyframes, Style } from 'hono/css'
+import { css, keyframes, Style, viewTransition } from 'hono/css'
 
 const rotate = keyframes`
   from {
@@ -236,7 +238,7 @@ export default function App() {
           )
         }
       >
-        点击！
+        Click!
       </button>
       <div>
         {!showLargeImage ? (
@@ -255,7 +257,7 @@ export default function App() {
               ${isUpdating &&
               css`
                 &:before {
-                  content: '加载中...';
+                  content: 'Loading...';
                   position: absolute;
                   top: 50%;
                   left: 50%;

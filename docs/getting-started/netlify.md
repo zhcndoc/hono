@@ -42,7 +42,7 @@ deno init --npm hono my-app
 
 ```ts
 import { Hono } from 'jsr:@hono/hono'
-import { handle } from 'jsr:@hono/hono/netlify'
+import { handle } from 'jsr:@hono/netlify'
 
 const app = new Hono()
 
@@ -75,9 +75,9 @@ netlify deploy --prod
 
 ```ts
 import { Hono } from 'jsr:@hono/hono'
-import { handle } from 'jsr:@hono/hono/netlify'
+import { handle } from 'jsr:@hono/netlify'
 
-// 导入类型定义
+// Import the type definition
 import type { Context } from 'https://edge.netlify.com/'
 
 export type Env = {

@@ -71,7 +71,23 @@ app.use(
 | xFrameOptions                   | [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options)                                                   | SAMEORIGIN                                                                 | 启用       |
 | xPermittedCrossDomainPolicies   | [X-Permitted-Cross-Domain-Policies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Permitted-Cross-Domain-Policies)               | none                                                                       | 启用       |
 | xXssProtection                  | [X-XSS-Protection](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection)                                                 | 0                                                                          | 启用       |
-| permissionPolicy                | [权限策略](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy)                                             | 用法：[设置权限策略](#设置权限策略)             | 未设置     |
+| permissionsPolicy | [Permissions-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy) | 用法：[设置 Permissions-Policy](#setting-permission-policy) | 未设置 |
+
+## 保留处理程序设置的响应头 {#keeping-headers-set-by-a-handler}
+
+中间件在处理程序运行后设置响应头，因此会覆盖处理程序已经设置的头。要保留它们，请将 `overwrite` 设为 `false`。中间件仍会添加处理程序未设置的响应头。
+
+```ts
+app.use(secureHeaders({ overwrite: false }))
+
+app.get('/uploads', (c) => {
+  // This stricter policy is kept
+  c.header('Content-Security-Policy', "default-src 'none'")
+  return c.html('<p>user content</p>')
+})
+```
+
+默认值为 `true`。
 
 ## 中间件冲突
 
@@ -93,6 +109,8 @@ app.use(poweredBy())
 app.use(secureHeaders())
 ```
 
+<a id="setting-content-security-policy"></a>
+
 ## 设置内容安全策略
 
 ```ts
@@ -106,7 +124,7 @@ app.use(
         url: 'https://example.com/reports',
       },
     ],
-    // -- 或者另一种方式
+    // -- or alternatively
     // reportTo: [
     //   {
     //     group: 'endpoint-1',
@@ -134,7 +152,7 @@ app.use(
       scriptSrcAttr: ["'none'"],
       scriptSrcElem: ["'self'"],
       styleSrc: ["'self'", 'https:', "'unsafe-inline'"],
-      styleSrcAttr: ['none'],
+      styleSrcAttr: ["'none'"],
       styleSrcElem: ["'self'", 'https:', "'unsafe-inline'"],
       upgradeInsecureRequests: [],
       workerSrc: ["'self'"],
@@ -190,8 +208,9 @@ const app = new Hono<{
 }>()
 
 const myNonceGenerator: ContentSecurityPolicyOptionHandler = (c) => {
-  // 此函数在每次请求时被调用。
-  const nonce = Math.random().toString(36).slice(2)
+  // This function is called on every request.
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  const nonce = btoa(String.fromCharCode(...bytes))
   c.set('myNonce', nonce)
   return `'nonce-${nonce}'`
 }
@@ -209,13 +228,15 @@ app.get('/', (c) => {
   return c.html(
     <html>
       <body>
-        {/** 内容 */}
+        {/** contents */}
         <script src='/js/client.js' nonce={c.get('myNonce')} />
       </body>
     </html>
   )
 })
 ```
+
+<a id="setting-permission-policy"></a>
 
 ## 设置 Permission-Policy
 
@@ -227,20 +248,20 @@ app.use(
   '*',
   secureHeaders({
     permissionsPolicy: {
-      fullscreen: ['self'], // 全屏=(self)
-      bluetooth: ['none'], // 蓝牙=(none)
-      payment: ['self', 'https://example.com'], // 支付=(self "https://example.com")
-      syncXhr: [], // 同步 XMLHttpRequest=()
-      camera: false, // 摄像头=none
-      microphone: true, // 麦克风=*
-      geolocation: ['*'], // 地理位置=*
-      usb: ['self', 'https://a.example.com', 'https://b.example.com'], // USB=(self "https://a.example.com" "https://b.example.com")
-      accelerometer: ['https://*.example.com'], // 加速度计=("https://*.example.com")
-      gyroscope: ['src'], // 陀螺仪=(src)
+      fullscreen: ['self'], // fullscreen=(self)
+      bluetooth: ['none'], // bluetooth=()
+      payment: ['self', 'https://example.com'], // payment=(self "https://example.com")
+      syncXhr: [], // sync-xhr=()
+      camera: false, // camera=()
+      microphone: true, // microphone=*
+      geolocation: ['*'], // geolocation=*
+      usb: ['self', 'https://a.example.com', 'https://b.example.com'], // usb=(self "https://a.example.com" "https://b.example.com")
+      accelerometer: ['https://*.example.com'], // accelerometer=("https://*.example.com")
+      gyroscope: ['src'], // gyroscope=(src)
       magnetometer: [
         'https://a.example.com',
         'https://b.example.com',
-      ], // 磁力计=("https://a.example.com" "https://b.example.com")
+      ], // magnetometer=("https://a.example.com" "https://b.example.com")
     },
   })
 )

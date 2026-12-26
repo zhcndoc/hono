@@ -9,29 +9,30 @@ Hono 的路由灵活且直观。
 import { Hono } from 'hono'
 const app = new Hono()
 // ---cut---
-// HTTP 方法
+// HTTP Methods
 app.get('/', (c) => c.text('GET /'))
 app.post('/', (c) => c.text('POST /'))
 app.put('/', (c) => c.text('PUT /'))
 app.delete('/', (c) => c.text('DELETE /'))
+app.query('/', (c) => c.text('QUERY /'))
 
-// 通配符
+// Wildcard
 app.get('/wild/*/card', (c) => {
   return c.text('GET /wild/*/card')
 })
 
-// 任意 HTTP 方法
+// Any HTTP methods
 app.all('/hello', (c) => c.text('Any Method /hello'))
 
-// 自定义 HTTP 方法
+// Custom HTTP method
 app.on('PURGE', '/cache', (c) => c.text('PURGE Method /cache'))
 
-// 多个方法
+// Multiple Method
 app.on(['PUT', 'DELETE'], '/post', (c) =>
   c.text('PUT or DELETE /post')
 )
 
-// 多个路径
+// Multiple Paths
 app.on('GET', ['/hello', '/ja/hello', '/en/hello'], (c) =>
   c.text('Hello')
 )
@@ -72,6 +73,8 @@ const app = new Hono()
 // 将匹配 `/api/animal` 和 `/api/animal/:type`
 app.get('/api/animal/:type?', (c) => c.text('Animal!'))
 ```
+
+<a id="regexp"></a>
 
 ## 正则表达式
 
@@ -135,6 +138,8 @@ book.post('/', (c) => c.text('Create Book')) // POST /book
 const app = new Hono()
 app.route('/book', book)
 ```
+
+`route()` 的第一个参数是路径。其中的 `*` 匹配一个路径段，因此 `app.route('/book/*', book)` 将路由挂载在 `/book/<any segment>/` 下，`/book` 下不会有这些路由。
 
 ## 不改变基础路径的分组
 

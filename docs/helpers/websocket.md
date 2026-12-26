@@ -5,21 +5,23 @@ WebSocket Helper 是 Hono 应用中用于服务端 WebSocket 的助手。
 
 ## 导入
 
+每个运行时的适配器都是独立的软件包（`@hono/cloudflare-workers`、`@hono/deno`、`@hono/bun` 等）。请为你的运行时安装对应的包。
+
 ::: code-group
 
 ```ts [Cloudflare Workers]
 import { Hono } from 'hono'
-import { upgradeWebSocket } from 'hono/cloudflare-workers'
+import { upgradeWebSocket } from '@hono/cloudflare-workers'
 ```
 
 ```ts [Deno]
 import { Hono } from 'hono'
-import { upgradeWebSocket } from 'hono/deno'
+import { upgradeWebSocket } from '@hono/deno'
 ```
 
 ```ts [Bun]
 import { Hono } from 'hono'
-import { upgradeWebSocket, websocket } from 'hono/bun'
+import { upgradeWebSocket, websocket } from '@hono/bun'
 
 // ...
 
@@ -108,7 +110,7 @@ const socket = client.ws.$ws() // 客户端的 WebSocket 对象
 ```ts
 // server.ts
 import { Hono } from 'hono'
-import { upgradeWebSocket } from 'hono/cloudflare-workers'
+import { upgradeWebSocket } from '@hono/cloudflare-workers'
 
 const app = new Hono().get(
   '/ws',
@@ -143,7 +145,7 @@ ws.addEventListener('open', () => {
 
 ```tsx
 import { Hono } from 'hono'
-import { upgradeWebSocket, websocket } from 'hono/bun'
+import { upgradeWebSocket, websocket } from '@hono/bun'
 import { html } from 'hono/html'
 
 const app = new Hono()
@@ -173,7 +175,7 @@ app.get('/', (c) => {
 const ws = app.get(
   '/ws',
   upgradeWebSocket((c) => {
-    let intervalId
+    let intervalId: ReturnType<typeof setInterval> | undefined
     return {
       onOpen(_event, ws) {
         intervalId = setInterval(() => {
@@ -181,7 +183,9 @@ const ws = app.get(
         }, 200)
       },
       onClose() {
-        clearInterval(intervalId)
+        if (intervalId !== undefined) {
+          clearInterval(intervalId)
+        }
       },
     }
   })
@@ -206,7 +210,9 @@ app.get(
   '/ws',
   upgradeWebSocket(() => ({
     onMessage(event, ws) {
-      ws.send(event.data)
+      if (typeof event.data === 'string') {
+        ws.send(event.data)
+      }
     },
   }))
 )

@@ -58,11 +58,15 @@ Deno.serve({ port: 8787 }, app.fetch) // [!code ++]
 
 ## 提供静态文件
 
-要提供静态文件，请使用从 `hono/deno` 导入的 `serveStatic`。
+若要提供静态文件，请使用 `@hono/deno` 软件包中的 `serveStatic`。
+
+```sh
+deno add jsr:@hono/deno
+```
 
 ```ts
 import { Hono } from 'hono'
-import { serveStatic } from 'hono/deno'
+import { serveStatic } from '@hono/deno'
 
 const app = new Hono()
 
@@ -169,7 +173,7 @@ app.get(
 Deno Deploy 是一个用于在云端运行 JavaScript 和 TypeScript 应用程序的无服务器平台。
 它提供了一个管理平面，支持通过 GitHub 部署等集成来部署和运行应用程序。
 
-Hono 也可以在 Deno Deploy 上运行。请参考 [官方文档](https://docs.deno.com/deploy/manual/)。
+Hono 也可在 Deno Deploy 上运行。请参阅[官方文档](https://docs.deno.com/deploy/)。
 
 ## 测试
 

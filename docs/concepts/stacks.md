@@ -167,7 +167,7 @@ app.route('/api', api)
 export default app
 ```
 
-使用 React 和 React Query 的客户端。
+这是使用 React 和 React Query 的客户端。RPC 客户端返回与 fetch 兼容的响应，HTTP 状态不成功也不会让 Promise 拒绝。请在 mutation 函数中检查 `res.ok` 并抛出错误，让 React Query 调用 `onError`，避免把失败当作 `onSuccess` 处理。
 
 ```tsx
 // src/App.tsx
@@ -178,7 +178,11 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query'
 import type { AppType } from '../functions/api/[[route]]'
-import { hc, InferResponseType, InferRequestType } from 'hono/client'
+import {
+  hc,
+  type InferResponseType,
+  type InferRequestType,
+} from 'hono/client'
 
 const queryClient = new QueryClient()
 const client = hc<AppType>('/api')
@@ -211,6 +215,9 @@ const Todos = () => {
       const res = await $post({
         form: todo,
       })
+      if (!res.ok) {
+        throw new Error(`Failed to create todo: ${res.status}`)
+      }
       return await res.json()
     },
     onSuccess: async () => {
@@ -227,11 +234,11 @@ const Todos = () => {
         onClick={() => {
           mutation.mutate({
             id: Date.now().toString(),
-            title: '编写代码',
+            title: 'Write code',
           })
         }}
       >
-        添加待办事项
+        Add Todo
       </button>
 
       <ul>

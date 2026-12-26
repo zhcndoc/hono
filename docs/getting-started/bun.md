@@ -90,16 +90,20 @@ export default { // [!code ++]
 
 ## 提供静态文件
 
-要提供静态文件，使用从 `hono/bun` 导入的 `serveStatic`。
+若要提供静态文件，请使用 `@hono/bun` 软件包中的 `serveStatic`。
+
+```sh
+bun add @hono/bun
+```
 
 ```ts
-import { serveStatic } from 'hono/bun'
+import { serveStatic } from '@hono/bun'
 
 const app = new Hono()
 
 app.use('/static/*', serveStatic({ root: './' }))
 app.use('/favicon.ico', serveStatic({ path: './favicon.ico' }))
-app.get('/', (c) => c.text('你可以访问：/static/hello.txt'))
+app.get('/', (c) => c.text('You can access: /static/hello.txt'))
 app.get('*', serveStatic({ path: './static/fallback.txt' }))
 ```
 
@@ -117,6 +121,10 @@ app.get('*', serveStatic({ path: './static/fallback.txt' }))
     └── images
         └── dinotocat.png
 ```
+
+::: warning
+路由匹配区分大小写，文件系统则可能不区分。在 Windows 和 macOS 上，`/ADMIN/secret.txt` 会解析为与 `/admin/secret.txt` 相同的文件；Windows 还接受 `/PROTEC~1` 等 8.3 格式的短文件名。`app.use('/admin/*', auth)` 等限定路径的中间件无法匹配这些写法，因此不要依赖它来保护静态根目录下的文件。请将受保护的文件放在静态目录之外，或将中间件应用到 `serveStatic` 处理的所有路径。
+:::
 
 ### `rewriteRequestPath`
 

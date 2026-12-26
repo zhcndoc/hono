@@ -86,7 +86,7 @@ app.use(
 
 ### <Badge type="info" text="可选" /> allowMethods: `string[]` | `(origin:string, c:Context) => string[]`
 
-"_Access-Control-Allow-Methods_" CORS 头部的值。你也可以传递回调函数来根据源动态确定允许的方法。默认值是 `['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH']`。
+“_Access-Control-Allow-Methods_”CORS 响应头的值。也可传入回调函数，根据源动态决定允许的方法。默认值为 `['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH', 'QUERY']`。
 
 ### <Badge type="info" text="可选" /> allowHeaders: `string[]`
 

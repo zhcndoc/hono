@@ -98,22 +98,22 @@ export interface FileSystemModule {
 
 ### 使用 Deno 和 Bun 的适配器
 
-如果你想在 Deno 或 Bun 上使用 SSG，则为每个文件系统提供了 `toSSG` 函数。
+若要在 Deno 或 Bun 上使用 SSG，`@hono/deno` 和 `@hono/bun` 软件包提供了 `toSSG` 函数。
 
 对于 Deno：
 
 ```ts
-import { toSSG } from 'hono/deno'
+import { toSSG } from '@hono/deno'
 
-toSSG(app) // 第二个参数是类型为 `ToSSGOptions` 的选项。
+toSSG(app) // The second argument is an option typed `ToSSGOptions`.
 ```
 
 对于 Bun：
 
 ```ts
-import { toSSG } from 'hono/bun'
+import { toSSG } from '@hono/bun'
 
-toSSG(app) // 第二个参数是类型为 `ToSSGOptions` 的选项。
+toSSG(app) // The second argument is an option typed `ToSSGOptions`.
 ```
 
 ### 选项
@@ -255,18 +255,18 @@ app.get('/static-page', onlySSG(), (c) => c.html(<h1>Welcome to my site</h1>))
 ```ts
 import { toSSG, defaultPlugin } from 'hono/ssg'
 
-// 未指定插件时自动应用 defaultPlugin
+// defaultPlugin is automatically applied when no plugins specified
 toSSG(app, fs)
 
-// 等同于：
-toSSG(app, fs, { plugins: [defaultPlugin] })
+// Equivalent to:
+toSSG(app, fs, { plugins: [defaultPlugin()] })
 ```
 
 如果你指定了自定义插件，`defaultPlugin` **不会**自动包含。为了在添加自定义插件时保持默认行为，请显式包含它：
 
 ```ts
 toSSG(app, fs, {
-  plugins: [defaultPlugin, myCustomPlugin],
+  plugins: [defaultPlugin(), myCustomPlugin],
 })
 ```
 
@@ -298,10 +298,16 @@ app.get('/old', (c) => c.redirect('/new'))
 插件可以使用以下 hooks 来自定义 `toSSG` 过程：
 
 ```ts
-export type BeforeRequestHook = (req: Request) => Request | false
-export type AfterResponseHook = (res: Response) => Response | false
+export type BeforeRequestHook = (
+  req: Request
+) => Request | false | Promise<Request | false>
+export type AfterResponseHook = (
+  res: Response
+) => Response | false | Promise<Response | false>
 export type AfterGenerateHook = (
-  result: ToSSGResult
+  result: ToSSGResult,
+  fsModule: FileSystemModule,
+  options?: ToSSGOptions
 ) => void | Promise<void>
 ```
 

@@ -43,7 +43,7 @@ app.use(
 
 ### <Badge type="info" text="可选" /> weak: `boolean`
 
-定义是否使用 [弱验证](https://developer.mozilla.org/en-US/docs/Web/HTTP/Conditional_requests#weak_validation)。如果设置为 `true`，则会在值的前缀添加 `w/`。默认为 `false`。
+是否使用[弱验证](https://developer.mozilla.org/en-US/docs/Web/HTTP/Conditional_requests#weak_validation)。若设置为 `true`，会在值前加上 `W/`。默认值为 `false`。
 
 ### <Badge type="info" text="可选" /> retainedHeaders: `string[]`
 

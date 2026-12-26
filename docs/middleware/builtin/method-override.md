@@ -71,10 +71,10 @@ app.use('/posts', methodOverride({ app, query: '_method' }))
 包含方法名的值的表单键。
 默认值为 `_method`。
 
-### <Badge type="info" text="可选" /> header: `boolean`
+### <Badge type="info" text="可选" /> header: `string`
 
 包含方法名的值的请求头名称。
 
-### <Badge type="info" text="可选" /> query: `boolean`
+### <Badge type="info" text="可选" /> query: `string`
 
 包含方法名的值的查询参数键。

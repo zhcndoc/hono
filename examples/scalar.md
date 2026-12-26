@@ -40,7 +40,7 @@ export default app
 
 ### 主题
 
-该中间件为 Hono 提供了自定义主题。你可以使用[其他预定义主题](https://github.com/scalar/scalar/blob/main/packages/themes/src/index.ts#L15) 之一（`alternate`、`default`、`moon`、`purple`、`solarized`），或者将其覆盖为 `none`。所有主题都同时提供浅色和深色配色方案。
+中间件默认应用自定义 Hono 主题。如果想更换外观，请将 `theme` 设为某个[预设主题](https://scalar.com/products/api-references/themes)（`alternate`、`default`、`moon`、`purple`、`solarized`、`bluePlanet`、`deepSpace`、`saturn`、`kepler`、`mars` 或 `laserwave`），也可设为 `none` 从空白主题开始。所有主题均带有浅色和深色方案。
 
 ```ts
 import { Scalar } from '@scalar/hono-api-reference'

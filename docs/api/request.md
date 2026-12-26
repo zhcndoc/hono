@@ -251,7 +251,7 @@ app.post('/entry', async (c) => {
 
 获取验证后的数据。
 
-```
+```ts
 app.post('/posts', async (c) => {
   const { title, body } = c.req.valid('form')
   // ...
@@ -369,9 +369,9 @@ app.get('/about/me', async (c) => {
 原始 [`Request`](https://developer.mozilla.org/en-US/docs/Web/API/Request) 对象。
 
 ```ts
-// 对于 Cloudflare Workers
+// For Cloudflare Workers
 app.post('/', async (c) => {
-  const metadata = c.req.raw.cf?.hostMetadata?
+  const metadata = c.req.raw.cf?.hostMetadata
   // ...
 })
 ```

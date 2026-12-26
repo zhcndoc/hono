@@ -39,7 +39,7 @@ app.post(
 
 ### <Badge type="danger" text="必需" /> maxSize: `number`
 
-想要限制的文件的最大文件大小。默认值是 `100 * 1024` - `100kb`。
+单个文件允许的最大大小。
 
 ### <Badge type="info" text="可选" /> onError: `OnError`
 

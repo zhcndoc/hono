@@ -1,7 +1,7 @@
 # Cloudflare Pages
 
 ::: warning
-对于新项目，Cloudflare 现在建议使用 [Cloudflare Workers](/docs/getting-started/cloudflare-workers) 代替 Cloudflare Pages。Workers 支持静态资源，并提供更广泛的功能集。如果你要开始一个新的全栈应用，请查看 [Cloudflare Workers + Vite](/docs/getting-started/cloudflare-workers-vite)，这是此 Pages 设置的后继方案。
+对于新项目，Cloudflare 现在推荐使用 [Cloudflare Workers](/docs/getting-started/cloudflare-workers)。Workers 支持静态资源，并提供更广泛的功能。Hono v5 已移除 `hono/cloudflare-pages` 适配器，且未提供替代品。本页适用于 Hono v4。
 :::
 
 [Cloudflare Pages](https://pages.cloudflare.com) 是一个面向全栈 Web 应用的边缘平台。

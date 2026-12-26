@@ -15,6 +15,8 @@ import { Hono } from 'hono'
 import { cache } from 'hono/cache'
 ```
 
+<a id="usage"></a>
+
 ## 用法
 
 ::: code-group
@@ -43,6 +45,53 @@ app.get(
 
 :::
 
+## 缓存与身份验证相关的响应 {#caching-authenticated-responses}
+
+缓存由所有客户端共享，会存储任何可缓存的响应，也包括已登录用户的响应。中间件不会检查请求的 `Cookie` 头。为避免将用户专属响应放入共享缓存：
+
+- 在身份验证中间件之后注册 `cache()`，确保未经验证的请求不会进入缓存处理。
+- 为用户专属响应设置 `Cache-Control: private`（或 `no-store`）。中间件不会存储它们。
+- 或使用 `vary` 选项，例如 `vary: 'Cookie'`，为每个 Cookie 值单独缓存响应。
+
+```ts
+app.use('/api/*', auth)
+app.get(
+  '/api/*',
+  cache({
+    cacheName: 'my-app',
+    cacheControl: 'max-age=60',
+    vary: 'Cookie',
+  })
+)
+```
+
+## 对缓存的响应返回 304 {#returning-304-for-cached-responses}
+
+命中缓存时，直接返回存储的响应。即使 ETag 匹配，带 `If-None-Match` 的请求也会收到 `200` 及完整响应体。若要返回 `304 Not Modified`，请在缓存中间件之前注册 [ETag 中间件](/docs/middleware/builtin/etag)。
+
+```ts
+import { etag } from 'hono/etag'
+
+app.use(etag())
+app.get(
+  '*',
+  cache({
+    cacheName: 'my-app',
+    cacheControl: 'max-age=3600',
+  })
+)
+```
+
+## 缓存 QUERY 请求 {#caching-query-requests}
+
+缓存中间件也会缓存 [QUERY](https://www.rfc-editor.org/rfc/rfc10008.html) 请求的响应。根据 RFC 10008，QUERY 请求的缓存键包含请求内容及其表示元数据的摘要，因此请求体不同的请求会分别缓存。
+
+请求体超过 `maxQueryBodySize`（默认 64 KiB）的 QUERY 请求不会使用缓存。
+
+::: info
+为实现此功能，缓存条目存放在采用 `/.hono/cache?__hono_cache_key=...` 格式的内部键下。如果直接通过 Cache API 清除缓存条目，例如使用原始请求 URL 调用 `caches.delete()`，就需要更新相应逻辑。这适用于所有请求方法，包括 GET。
+:::
+
 ## 选项
 
 ### <Badge type="danger" text="必需" /> cacheName: `string` | `(c: Context) => string` | `Promise<string>`
@@ -63,7 +112,11 @@ app.get(
 
 ### <Badge type="info" text="可选" /> keyGenerator: `(c: Context) => string | Promise<string>`
 
-为 `cacheName` 存储中的每个请求生成键。这可用于基于请求参数或上下文参数缓存数据。默认为 `c.req.url`。
+为 `cacheName` 缓存存储中的每个请求生成键。可以根据请求参数或上下文参数缓存数据。默认使用 `c.req.url`。对于 QUERY 请求，键还包含请求内容及其表示元数据的摘要。
+
+### <Badge type="info" text="可选" /> maxQueryBodySize: `number`
+
+可缓存的 QUERY 请求体大小上限，以字节为单位。请求体更大的 QUERY 请求不会使用缓存。默认为 `65536`（64 KiB）。
 
 ### <Badge type="info" text="可选" /> cacheableStatusCodes: `number[]`
 
@@ -80,9 +133,9 @@ app.get(
 )
 ```
 
-### <Badge type="info" text="可选" /> onCacheNotAvailable: `(() => void | Promise<void>)` | `false`
+### <Badge type="info" text="可选" /> onCacheNotAvailable: `((reason: string) => void | Promise<void>)` | `false`
 
-当全局作用域中不可用 Cache API 时，用于控制行为的回调函数或 `false`。默认情况下，会使用 `console.log` 记录一条消息。您可以提供自定义函数来定制行为，或将其设置为 `false` 以完全抑制日志输出。
+当全局作用域中没有 Cache API，或 QUERY 缓存无法使用 Web Crypto 时，通过回调函数或 `false` 控制行为。调用回调时会传入具体原因。默认通过 `console.log` 记录原因。可传入自定义函数处理，或设置 `false` 完全关闭该日志。
 
 ```ts
 // 自定义日志记录

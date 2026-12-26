@@ -32,16 +32,13 @@ app.get('/', (c) => {
 ### 客户端示例
 
 ```sh
-# 通过路径
-curl http://localhost:8787/ar/home
-
-# 通过查询参数
+# Via query parameter
 curl http://localhost:8787/?lang=ar
 
-# 通过 Cookie
+# Via cookie
 curl -H 'Cookie: language=ja' http://localhost:8787/
 
-# 通过 Header
+# Via header
 curl -H 'Accept-Language: ar,en;q=0.9' http://localhost:8787/
 ```
 
@@ -161,7 +158,7 @@ languageDetector({
 
 ```ts
 languageDetector({
-  debug: true, // 显示："从查询字符串检测到：ar"
+  debug: true, // Shows: "Language detected from querystring: ar"
 })
 ```
 
@@ -170,7 +167,7 @@ languageDetector({
 ### 基本选项
 
 | 选项                 | 类型             | 默认值                                 | 必填 | 描述             |
-| :------------------- | :--------------- | :------------------------------------ | :--- | :--------------- |
+| :------------------- | :--------------- | :------------------------------------ | :------- | :--------------------- |
 | `supportedLanguages` | `string[]`       | `['en']`                              | 是   | 允许的语言代码   |
 | `fallbackLanguage`   | `string`         | `'en'`                                | 是   | 默认语言         |
 | `order`              | `DetectorType[]` | `['querystring', 'cookie', 'header']` | 否   | 检测顺序         |
@@ -179,7 +176,7 @@ languageDetector({
 ### 检测选项
 
 | 选项                  | 类型     | 默认值              | 描述           |
-| :-------------------- | :------- | :------------------ | :------------- |
+| :-------------------- | :------- | :------------------ | :------------------- |
 | `lookupQueryString`   | `string` | `'lang'`            | 查询参数名称   |
 | `lookupCookie`        | `string` | `'language'`        | Cookie 名称    |
 | `lookupFromHeaderKey` | `string` | `'accept-language'` | Header 名称    |
@@ -188,7 +185,7 @@ languageDetector({
 ### Cookie 选项
 
 | 选项                       | 类型                          | 默认值       | 描述           |
-| :------------------------- | :---------------------------- | :----------- | :------------- |
+| :----------------------- | :---------------------------- | :----------- | :------------------- |
 | `caches`                   | `CacheType[] \| false`        | `['cookie']` | 缓存设置       |
 | `cookieOptions.path`       | `string`                      | `'/'`        | Cookie 路径    |
 | `cookieOptions.sameSite`   | `'Strict' \| 'Lax' \| 'None'` | `'Strict'`   | 同站策略       |
@@ -200,7 +197,7 @@ languageDetector({
 ### 高级选项
 
 | 选项                      | 类型                       | 默认值      | 描述               |
-| :------------------------ | :------------------------- | :---------- | :----------------- |
+| :------------------------ | :------------------------- | :---------- | :------------------------ |
 | `ignoreCase`              | `boolean`                  | `true`      | 不区分大小写匹配   |
 | `convertDetectedLanguage` | `(lang: string) => string` | `undefined` | 语言代码转换器     |
 

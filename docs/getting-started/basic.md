@@ -230,11 +230,10 @@ Hono 还提供使用外部库的第三方中间件，例如 GraphQL Server 和 F
 
 ## 适配器
 
-针对平台依赖的功能也有适配器，例如处理静态文件或 WebSocket。
-例如，要在 Cloudflare Workers 中处理 WebSocket，导入 `hono/cloudflare-workers`。
+静态文件、WebSocket 等平台相关功能由适配器提供，各适配器作为独立软件包发布。例如，要在 Cloudflare Workers 中处理 WebSocket，请安装并导入 `@hono/cloudflare-workers`。
 
 ```ts
-import { upgradeWebSocket } from 'hono/cloudflare-workers'
+import { upgradeWebSocket } from '@hono/cloudflare-workers'
 
 app.get(
   '/ws',

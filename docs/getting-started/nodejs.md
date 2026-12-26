@@ -104,6 +104,10 @@ process.on('SIGTERM', () => {
 })
 ```
 
+::: info
+在 Node.js 上，`serve()` 包装 `node:http` 模块，并返回底层服务器实例，需要自行关闭。Bun 和 Deno 原生提供 Fetch 处理程序并自行管理服务器，因此对应的指南没有这一步。
+:::
+
 ## 3. 运行
 
 在本地运行开发服务器。然后，在 Web 浏览器中访问 `http://localhost:3000`。
@@ -152,7 +156,9 @@ app.get(
   '/ws',
   upgradeWebSocket(() => ({
     onMessage(event, ws) {
-      ws.send(event.data)
+      if (typeof event.data === 'string') {
+        ws.send(event.data)
+      }
     },
   }))
 )
@@ -238,6 +244,10 @@ app.use('/favicon.ico', serveStatic({ path: './favicon.ico' }))
 ```ts
 app.use('*', serveStatic({ root: './static' }))
 ```
+
+::: warning
+路由匹配区分大小写，文件系统则可能不区分。在 Windows 和 macOS 上，`/ADMIN/secret.txt` 会解析为与 `/admin/secret.txt` 相同的文件；Windows 还接受 `/PROTEC~1` 等 8.3 格式的短文件名。`app.use('/admin/*', auth)` 等限定路径的中间件无法匹配这些写法，因此不要依赖它来保护静态根目录下的文件。请将受保护的文件放在静态目录之外，或将中间件应用到 `serveStatic` 处理的所有路径。
+:::
 
 ### `rewriteRequestPath`
 

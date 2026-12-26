@@ -18,12 +18,12 @@ import { timeout } from 'hono/timeout'
 ```ts
 const app = new Hono()
 
-// 应用 5 秒超时
-app.use('/api', timeout(5000))
+// Applying a 5-second timeout
+app.use('/api/*', timeout(5000))
 
-// 处理路由
+// Handling a route
 app.get('/api/data', async (c) => {
-  // 您的路由处理逻辑
+  // Your route handler logic
   return c.json({ data: 'Your data here' })
 })
 ```
@@ -33,28 +33,43 @@ app.get('/api/data', async (c) => {
 ```ts
 import { HTTPException } from 'hono/http-exception'
 
-// 自定义异常工厂函数
+// Custom exception factory function
 const customTimeoutException = (context) =>
   new HTTPException(408, {
-    message: `Request timeout after waiting ${context.req.headers.get(
+    message: `Request timeout after waiting ${context.req.header(
       'Duration'
     )} seconds. Please try again later.`,
   })
 
-// 用于静态异常消息
+// for Static Exception Message
 // const customTimeoutException = new HTTPException(408, {
-//   message: '操作超时。请稍后重试。'
+//   message: 'Operation timed out. Please try again later.'
 // });
 
-// 应用 1 分钟超时及自定义异常
+// Applying a 1-minute timeout with a custom exception
 app.use('/api/long-process', timeout(60000, customTimeoutException))
 
 app.get('/api/long-process', async (c) => {
-  // 模拟长时间进程
+  // Simulate a long process
   await new Promise((resolve) => setTimeout(resolve, 61000))
   return c.json({ data: 'This usually takes longer' })
 })
 ```
+
+新的错误堆栈
+
+如果超时错误会报告给可观测性服务，请使用工厂函数：
+
+```ts
+timeout(
+  5000,
+  () => new HTTPException(504, { message: 'Gateway Timeout' })
+)
+```
+
+传入异常实例时，每次超时都会复用该实例构造时的堆栈，这可能影响堆栈归因和错误指纹。
+
+:::
 
 ## 注意事项
 
@@ -71,6 +86,7 @@ app.get('/sse', async (c) => {
   return streamSSE(c, async (stream) => {
     timer = setTimeout(() => {
       console.log('Stream timeout reached, closing stream')
+      running = false
       stream.close()
     }, 3000) as unknown as number
 

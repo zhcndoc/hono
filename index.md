@@ -6,7 +6,7 @@ head:
       'meta',
       {
         property: 'og:description',
-        content: 'Hono 是一个小巧、简单、极速的基于 Web 标准构建的 Web 框架。它可运行在 Cloudflare Workers、Fastly Compute、Deno、Bun、Vercel、Netlify、AWS Lambda、Lambda@Edge 和 Node.js 上。快，但不只是快。',
+        content: 'Hono is a small, simple, and ultrafast web framework built on Web Standards. It works on Cloudflare Workers, Fastly Compute, Deno, Bun, Vercel, Netlify, AWS Lambda, Lambda@Edge, and Node.js. Fast, but not only fast.',
       },
     ]
 layout: home
@@ -33,5 +33,5 @@ features:
     details: Hono 内置中间件、自定义中间件、第三方中间件和辅助工具。开箱即用。
   - icon: 😃
     title: 令人愉悦的 DX
-    details: 极其简洁的 API。一流的 TypeScript 支持。现在，我们还有“Types”。
+    details: 简洁的 API 和一流的 TypeScript 支持。用 create-hono 创建项目后，编程智能体即可工作。
 ---

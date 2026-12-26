@@ -4,41 +4,43 @@ ConnInfo 助手帮助您获取连接信息。例如，您可以轻松获取客�
 
 ## 导入
 
+每个运行时的适配器都是独立的软件包（`@hono/cloudflare-workers`、`@hono/deno`、`@hono/bun` 等）。请为你的运行时安装对应的包。
+
 ::: code-group
 
 ```ts [Cloudflare Workers]
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/cloudflare-workers'
+import { getConnInfo } from '@hono/cloudflare-workers'
 ```
 
 ```ts [Deno]
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/deno'
+import { getConnInfo } from '@hono/deno'
 ```
 
 ```ts [Bun]
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/bun'
+import { getConnInfo } from '@hono/bun'
 ```
 
 ```ts [Vercel]
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/vercel'
+import { getConnInfo } from '@hono/vercel'
 ```
 
 ```ts [AWS Lambda]
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/aws-lambda'
+import { getConnInfo } from '@hono/aws-lambda'
 ```
 
 ```ts [Netlify]
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/netlify'
+import { getConnInfo } from '@hono/netlify'
 ```
 
 ```ts [Lambda@Edge]
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/lambda-edge'
+import { getConnInfo } from '@hono/lambda-edge'
 ```
 
 ```ts [Node.js]
@@ -68,11 +70,11 @@ type AddressType = 'IPv6' | 'IPv4' | undefined
 
 type NetAddrInfo = {
   /**
-   * Transmission protocol type
+   * Transport protocol type
    */
   transport?: 'tcp' | 'udp'
   /**
-   * Transmission port number
+   * Transport port number
    */
   port?: number
 
@@ -81,12 +83,12 @@ type NetAddrInfo = {
 } & (
   | {
       /**
-       * Hostname, such as an IP address
+       * Host name such as IP Addr
        */
       address: string
 
       /**
-       * Hostname type
+       * Host name type
        */
       addressType: AddressType
     }
@@ -94,7 +96,7 @@ type NetAddrInfo = {
 )
 
 /**
- * HTTP connection information
+ * HTTP Connection information
  */
 interface ConnInfo {
   /**

@@ -36,8 +36,8 @@ app.get('/cookie', (c) => {
 **注意**：设置和检索签名 Cookie 会返回一个 Promise，这是因为使用了 WebCrypto API 来创建 HMAC SHA-256 签名，该 API 是异步的。
 
 ```ts
-app.get('/signed-cookie', (c) => {
-  const secret = 'secret' // 确保它是一个足够长的字符串以保证安全
+app.get('/signed-cookie', async (c) => {
+  const secret = 'secret' // make sure it's a large enough string to be secure
 
   await setSignedCookie(c, 'cookie_name0', 'cookie_value', secret)
   const fortuneCookie = await getSignedCookie(
@@ -46,11 +46,13 @@ app.get('/signed-cookie', (c) => {
     'cookie_name0'
   )
   deleteCookie(c, 'cookie_name0')
-  // 如果签名被篡改或无效，`getSignedCookie` 将为指定的 cookie 返回 `false`
+  // `getSignedCookie` will return `false` for a specified cookie if its signature fails verification
   const allSignedCookies = await getSignedCookie(c, secret)
   // ...
 })
 ```
+
+> [!NOTE] `getSignedCookie` 区分两种情况。Cookie 包含签名但未通过验证时，返回 `false`。Cookie 的签名格式不合法时，会按未签名处理，返回 `undefined`，和 Cookie 缺失时一样。此规则适用于按名称获取单个 Cookie，也适用于获取所有已签名的 Cookie。`false` 和 `undefined` 都是假值，可用 `if (!value)` 处理两者。
 
 ### Cookie 生成
 

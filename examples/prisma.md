@@ -1,177 +1,212 @@
 # 在 Cloudflare Workers 上使用 Prisma
 
-[Prisma ORM](https://www.prisma.io/docs?utm_source=hono&utm_medium=website&utm_campaign=workers) 提供了一套现代且稳定的数据库交互工具。与 Hono 和 Cloudflare Workers 结合后，你可以在边缘部署高性能的无服务器应用。
+[Prisma ORM](https://www.prisma.io/docs/orm?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=intro_prisma_orm) 提供了一套现代、稳健的数据库交互工具。结合 Hono 和 Cloudflare Workers，可在边缘部署高性能的无服务器应用。
 
 在本指南中，我们会介绍两种在 Hono 中使用 Prisma ORM 的不同方式：
 
-- [**Prisma Postgres**](#using-prisma-postgres):
-  这是 Prisma 提供的托管无服务器 PostgreSQL 数据库集成。由于 Prisma Postgres 内置连接池并且无冷启动，因此这类方案很适合生产环境，能够缓解 [无服务器和边缘环境中的扩展问题](https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/databases-connections?utm_source=hono&utm_medium=website&utm_campaign=workers#the-serverless-challenge)。
+- [**Prisma Postgres**](#using-prisma-postgres)：通过 Prisma ORM 8 和 `@prisma/orm-postgres` 软件包连接托管的 PostgreSQL 数据库。这适合生产环境，Prisma Postgres 内置连接池，有助于缓解[无服务器和边缘环境的扩缩容问题](https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/databases-connections?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=intro_serverless_challenge#the-serverless-challenge)。
 
-- [**Driver adapters**](#using-prisma-driver-adapters):
-  这是另一种使用 Prisma 灵活驱动适配器的方案，允许你连接到 Prisma ORM 支持的任何数据库。
+- [**Cloudflare D1**](#using-prisma-driver-adapters)：通过 Prisma ORM 7 和 `@prisma/adapter-d1` 驱动适配器连接 D1 数据库。
 
 这两种方式各有优势，你可以根据项目需求选择最合适的一种。
 
+::: tip
+两节有意使用不同版本的 Prisma ORM。Prisma ORM 8 是[候选发布版](https://www.prisma.io/docs/orm/release-status?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=intro_release_status)，`npx prisma` 现会安装该版本，但它仍没有 D1 软件包，因此 D1 一节固定使用 `prisma@7` 和 `@prisma/client@7`。
+:::
+
+<a id="using-prisma-postgres"></a>
+
 ## 使用 Prisma Postgres
 
-[Prisma Postgres](https://www.prisma.io/postgres?utm_source=hono&utm_medium=website&utm_campaign=workers) 是一款基于 unikernel 构建的托管无服务器 PostgreSQL 数据库。它支持连接池、缓存以及查询优化建议等功能，并为初始开发、测试和个人项目提供了相当充足的免费额度。
+[Prisma Postgres](https://www.prisma.io/postgres?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=postgres_prisma_postgres) 是托管的 PostgreSQL 数据库，内置连接池并提供免费计划。它通过连接字符串访问，因此以下步骤也适用于其他支持 TLS 连接的 PostgreSQL 服务器。
 
-### 1. 安装 Prisma 和所需依赖
+### 1. 将 Prisma ORM 添加到项目 {#_1-add-prisma-orm-to-your-project}
 
-在你的 Hono 项目中安装 Prisma：
-
-```bash
-npm i prisma --save-dev
-```
-
-安装 Prisma Postgres 所需的 [Prisma client extension](https://www.npmjs.com/package/@prisma/extension-accelerate)：
-
-```sh
-npm i @prisma/extension-accelerate
-```
-
-Initialize Prisma with an instance of Prisma Postgres:
+Prisma ORM 8 无需 `prisma generate` 步骤，也没有驱动适配器软件包或查询引擎二进制文件。一条命令即可安装 Prisma CLI 和 `@prisma/orm-postgres` 软件包，并创建 Worker 所需文件：
 
 ```bash
-npx prisma@latest init --db
+npx prisma@latest orm init --yes --target postgres --authoring psl
 ```
 
-如果你还没有 [Prisma Data Platform](https://console.prisma.io/?utm_source=hono&utm_medium=website&utm_campaign=workers) 账户，或者当前未登录，命令会提示你使用可用的认证方式登录。随后会打开浏览器窗口，供你登录或创建账户。完成这一步后回到 CLI。
+::: warning
+`cloudflare-workers` 模板带有 `pnpm-workspace.yaml`，`orm init` 据此判断项目使用 pnpm。如果你使用 npm，请在运行命令前删除此文件，否则相关包会通过 pnpm 安装。
+:::
 
-Once logged in (or if you were already logged in), the CLI will prompt you to select a project name and a database region.
+这会创建：
 
-Once the command has terminated, it has created:
+- `src/prisma/contract.prisma`，用于定义模型。
+- 从契约生成的 `src/prisma/contract.json` 和 `src/prisma/contract.d.ts`，Worker 会导入两者。
+- `prisma.config.ts`，用于向 Prisma CLI 指明契约的位置，并从 `.env` 读取 `DATABASE_URL`。
+- `src/prisma/db.ts`，用于 Node.js 脚本的模块级客户端。Worker 不会导入它，见第 3 步。
 
-- A project in your [Platform Console](https://console.prisma.io/?utm_source=hono&utm_medium=website&utm_campaign=workers) containing a Prisma Postgres database instance.
-- A `prisma` folder containing `schema.prisma`, where you will define your database schema.
-- An `.env` file in the project root, which will contain the Prisma Postgres database url `DATABASE_URL=<your-prisma-postgres-database-url>`.
+此命令还会将 `contract:emit` 脚本添加到 `package.json`，并更新 `tsconfig.json`，使 Worker 能导入 JSON 契约。每次编辑契约后请运行此脚本。
 
-Create a `.dev.vars` file and store the `DATABASE_URL` in it:
+### 2. 连接数据库 {#_2-connect-a-database}
+
+创建 Prisma Postgres 数据库：
+
+```bash
+npx create-db@latest
+```
+
+命令会输出连接字符串和认领 URL。打开认领 URL，将数据库保留在 [Prisma Console](https://console.prisma.io/?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=postgres_console_claim) 账户中。将连接字符串保存到 `.env` 文件：
+
 ::: code-group
 
-```bash [.dev.vars]
-DATABASE_URL="your_prisma_postgres_url"
+```bash [.env]
+DATABASE_URL="postgres://..."
 ```
 
 :::
 
-Keep the `.env` file so that Prisma CLI can access it later on to perform migrations, generate [Prisma Client](https://www.prisma.io/docs/orm/prisma-client?utm_source=hono&utm_medium=website&utm_campaign=workers) or to open [Prisma Studio](https://www.prisma.io/docs/orm/tools/prisma-studio?utm_source=hono&utm_medium=website&utm_campaign=workers).
+两种工具都会读取该文件：Prisma CLI 通过 `prisma.config.ts` 读取，`wrangler dev` 直接读取并把值作为 `env.DATABASE_URL` 提供给 Worker。
 
-### 2. Set up Prisma in your project
-
-Now, open your `schema.prisma` file and define the models for your database schema. For example, you might add an `User` model:
+Prisma ORM 通过 TCP 连接 PostgreSQL，因此请在 Wrangler 配置中启用 Node.js 兼容性：
 
 ::: code-group
 
-```ts [schema.prisma]
-generator client {
-  provider = "prisma-client-js"
+```jsonc [wrangler.jsonc]
+{
+  "compatibility_flags": ["nodejs_compat"],
 }
+```
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+```toml [wrangler.toml]
+compatibility_flags = ["nodejs_compat"]
+```
+
+:::
+
+### 3. 定义模型并创建数据表 {#_3-define-your-models-and-create-the-tables}
+
+将 `src/prisma/contract.prisma` 中的起始模型替换为自己的模型。例如 `User` 模型：
+
+::: code-group
+
+```prisma [src/prisma/contract.prisma]
+// use prisma-8
 
 model User {
-  id  Int @id @default(autoincrement())
-  email String
-  name 	String
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String?
 }
 ```
 
 :::
 
-Use [Prisma Migrate](https://www.prisma.io/docs/orm/prisma-migrate) to apply changes to the database:
+生成契约，然后在数据库中创建数据表：
 
 ```bash
-npx prisma migrate dev
+npm run contract:emit
+npx prisma db init
 ```
 
-创建一个这样的函数，后续可以在项目中直接使用：
+`db init` 会创建 `User` 表并为数据库签名，以便确认它与生成的契约匹配。在开发期间对模式进行后续修改时，请使用 `npx prisma db update`。
+
+### 4. 通过 Hono 查询数据库 {#_4-query-the-database-from-hono}
+
+为每个请求创建一个 Prisma 客户端，并在响应后关闭。Cloudflare Workers 不允许其他请求复用连接，因此模块级共享客户端只能处理首个请求，下一个请求会挂起。可用 Hono 中间件集中处理：
 
 ::: code-group
 
-```ts [prismaFunction.ts]
-import { PrismaClient } from '@prisma/client/edge'
-import { withAccelerate } from '@prisma/extension-accelerate'
-
-export const getPrisma = (database_url: string) => {
-  const prisma = new PrismaClient({
-    datasourceUrl: database_url,
-  }).$extends(withAccelerate())
-  return prisma
-}
-```
-
-:::
-
-下面是一个在项目中使用该函数的示例：
-
-::: code-group
-
-```ts [index.ts]
+```ts [src/index.ts]
 import { Hono } from 'hono'
-import { sign, verify } from 'hono/jwt'
-import { getPrisma } from '../usefulFun/prismaFun'
+import postgres from '@prisma/orm-postgres/runtime'
+import { contractFromJson } from '@prisma/orm-postgres/static'
+import type { Contract } from './prisma/contract.d'
+import contractJson from './prisma/contract.json' with { type: 'json' }
 
-// Create the main Hono app
-const app = new Hono<{
-  Bindings: {
-    DATABASE_URL: string
-    JWT_SECRET: string
-  }
-  Variables: {
-    userId: string
-  }
-}>()
+const contract = contractFromJson<Contract>(contractJson)
 
-app.post('/', async (c) => {
-  // 现在你可以在需要的地方使用它
-  const prisma = getPrisma(c.env.DATABASE_URL)
+type Env = {
+  Bindings: CloudflareBindings
+  Variables: { db: ReturnType<typeof postgres<Contract>> }
+}
+
+const app = new Hono<Env>()
+
+app.use(async (c, next) => {
+  const db = postgres({ contract, url: c.env.DATABASE_URL })
+  c.set('db', db)
+  await next()
+  c.executionCtx.waitUntil(db.close())
 })
+
+app.get('/users', async (c) => {
+  const users = await c.var.db.orm.public.User.all()
+  return c.json(users)
+})
+
+app.post('/users', async (c) => {
+  const body = await c.req.json<{ email: string; name?: string }>()
+  const user = await c.var.db.orm.public.User.create({
+    email: body.email,
+    name: body.name ?? null,
+  })
+  return c.json(user, 201)
+})
+
+export default app
 ```
 
 :::
 
-如果你想**使用自己的数据库并同时享受连接池和边缘缓存**，可以启用 Prisma Accelerate。有关如何为项目配置 [Prisma Accelerate](https://www.prisma.io/docs/accelerate/getting-started?utm_source=hono&utm_medium=website&utm_campaign=workers) 的更多信息，请参阅相关文档。
+客户端无法直接接收生成的 JSON，因此 `contractFromJson` 会在模块层级转换一次，供每个请求复用。PostgreSQL 中的模型按命名空间限定，`User` 模型对应 `db.orm.public.User`。`.create(...)` 返回插入的行，其中包含数据库填充的默认值。
+
+生成 `CloudflareBindings` 类型，使其包含 `DATABASE_URL`，再启动开发服务器：
+
+```bash
+npm run cf-typegen
+npm run dev
+```
+
+创建一个用户，再读取其数据：
+
+```bash
+curl -X POST http://localhost:8787/users \
+  -H "content-type: application/json" \
+  -d '{"email":"alice@prisma.io","name":"Alice"}'
+curl http://localhost:8787/users
+```
+
+部署前，请用 `npx wrangler secret put DATABASE_URL` 将连接字符串保存为密钥，再运行 `npm run deploy`。
+
+<a id="using-prisma-driver-adapters"></a>
 
 ## 使用 Prisma 驱动适配器
 
-你可以通过 `driverAdapters` 将 Prisma 与 D1 Database 一起使用。前提是安装 Prisma，并集成 Wrangler 以便绑定到你的 Hono 项目。由于 Hono、Prisma 和 Cloudflare D1 的文档彼此分散，这里只提供一个示例项目，而不是精确到每一步的完整说明。
+Prisma 可通过 `@prisma/adapter-d1` 驱动适配器使用 D1 数据库。需要先安装 Prisma，并集成 Wrangler 为 Hono 项目设置绑定。Hono、Prisma 和 Cloudflare D1 有各自独立的文档，因此这里用完整示例串联相应步骤。
 
 ### 设置 Prisma
 
-Prisma 和 D1 通过 Wrangler 中的绑定，借助适配器建立连接。
+Prisma 和 D1 借助 Wrangler 中的绑定，通过适配器建立连接。本节使用 Prisma ORM 7，因此命令固定了主版本。
 
 ```bash
-npm install prisma --save-dev
-npx prisma init
-npm install @prisma/client
-npm install @prisma/adapter-d1
+npm install prisma@7 --save-dev
+npx prisma init --datasource-provider sqlite
+npm install @prisma/client@7 @prisma/adapter-d1 dotenv
 ```
 
-完成后，Prisma 会为你的数据库生成 schema；请在 `prisma/schema.prisma` 中定义一个简单模型。别忘了更改适配器。
+接下来 Prisma 会为数据库生成模式。请在 `prisma/schema.prisma` 中定义一个简单模型。驱动适配器已经正式可用，无需开启预览功能标志。请使用 `prisma-client` 生成器及 `cloudflare` 运行时。
 
-```ts [prisma/schema.prisma]
+```prisma [prisma/schema.prisma]
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"] // change from default
+  provider = "prisma-client"
+  runtime  = "cloudflare"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "sqlite" // d1 is sql base database
-  url      = env("DATABASE_URL")
 }
 
-// 创建一个简单的模型数据库
+// Create a simple model database
 model User {
   id    String @id  @default(uuid())
   email String  @unique
   name  String?
 }
-
-
 ```
 
 ### D1 数据库
@@ -179,18 +214,33 @@ model User {
 如果你已经准备好了 D1 数据库，可以跳过这一步。否则，请先创建一个资源，可参考[这里](https://developers.cloudflare.com/d1/get-started/)。
 
 ```bash
-npx wrangler d1 create __DATABASE_NAME__ // change it with yours
+npx wrangler d1 create __DATABASE_NAME__ # change it with yours
 ```
 
-Make sure your DB is binding in `wrangler.toml`.
+确保数据库已在 Wrangler 配置中绑定。
+
+::: code-group
+
+```jsonc [wrangler.jsonc]
+{
+  "d1_databases": [
+    {
+      "binding": "DB", // i.e. available in your Worker on env.DB
+      "database_name": "__DATABASE_NAME__",
+      "database_id": "DATABASE ID",
+    },
+  ],
+}
+```
 
 ```toml [wrangler.toml]
 [[d1_databases]]
 binding = "DB" # i.e. available in your Worker on env.DB
 database_name = "__DATABASE_NAME__"
 database_id = "DATABASE ID"
-
 ```
+
+:::
 
 ### Prisma Migrate
 
@@ -199,11 +249,11 @@ database_id = "DATABASE ID"
 ```bash
 npx wrangler d1 migrations create __DATABASE_NAME__ create_user_table # will generate migration folder and sql file
 
-// 生成 SQL 语句
+# generate the SQL statement
 
 npx prisma migrate diff \
   --from-empty \
-  --to-schema-datamodel ./prisma/schema.prisma \
+  --to-schema ./prisma/schema.prisma \
   --script \
   --output migrations/0001_create_user_table.sql
 
@@ -234,8 +284,8 @@ npx wrangler types
 
 ::: code-group
 
-```ts [lib/prisma.ts]
-import { PrismaClient } from '@prisma/client'
+```ts [lib/prismaClient.ts]
+import { PrismaClient } from '../src/generated/prisma/client'
 import { PrismaD1 } from '@prisma/adapter-d1'
 
 const prismaClients = {
@@ -297,9 +347,13 @@ export default app
 
 这会在 `/` 路由返回所有用户，你可以用 Postman 或 Thunder Client 查看结果。
 
+## 在 Prisma Compute 上运行 Hono {#running-hono-on-prisma-compute}
+
+Hono 也可在 [Prisma Compute](https://www.prisma.io/docs/compute?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=compute_docs) 上运行。该平台可以在 Prisma Postgres 旁托管 Node.js 与 Bun 服务。这里使用长期运行的 Node.js 进程，因此应用使用 `@hono/node-server` 和单个共享 Prisma 客户端。[Prisma 文档中的 Hono 指南](https://www.prisma.io/docs/guides/frameworks/hono?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=compute_hono_guide)介绍了具体步骤，它参考的 [Hono 示例](https://github.com/prisma/prisma-examples/tree/latest/compute/hono)是开源的。
+
 ## 资源
 
 你可以使用以下资源进一步增强应用：
 
-- 为查询添加 [缓存](https://www.prisma.io/docs/postgres/caching?utm_source=hono&utm_medium=website&utm_campaign=workers)。
-- 查看 [Prisma Postgres 文档](https://www.prisma.io/docs/postgres/getting-started?utm_source=hono&utm_medium=website&utm_campaign=workers)。
+- 查阅 [Prisma Postgres 文档](https://www.prisma.io/docs/postgres?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=next_steps_postgres_docs)。
+- Prisma 文档还提供 Prisma ORM 8 的 [Cloudflare Workers](https://www.prisma.io/docs/guides/deployment/cloudflare-workers?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=next_steps_workers_guide) 指南与 Prisma ORM 7 的 [Cloudflare D1](https://www.prisma.io/docs/guides/v7/deployment/cloudflare-d1?utm_source=hono&utm_medium=docs&utm_campaign=hono_prisma_example&utm_content=next_steps_d1_guide) 指南。

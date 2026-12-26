@@ -108,6 +108,21 @@ app.use(
 )
 ```
 
+### <Badge type="info" text="可选" /> realm: `string`
+
+`401` 响应返回的 `WWW-Authenticate` 质询头中，`realm` 参数表示受保护的范围。默认使用请求 URL。
+
+```ts
+app.use(
+  '/auth/*',
+  jwt({
+    secret: 'it-is-very-secret',
+    alg: 'HS256',
+    realm: 'my-protected-api',
+  })
+)
+```
+
 ### <Badge type="info" text="optional" /> verification: `VerifyOptions`
 
 控制令牌验证的选项。
@@ -133,3 +148,7 @@ app.use(
 #### <Badge type="info" text="optional" /> VerifyOptions.exp: `boolean`
 
 如果存在 `exp`（expiration time）声明且此项设置为 `true`，则将对其进行验证。默认为 `true`。
+
+#### <Badge type="info" text="可选" /> VerifyOptions.typ: `string | string[]`
+
+令牌预期使用的 `typ` 头部值，例如 OAuth 2.0 访问令牌的 `at+jwt`（[RFC 9068](https://www.rfc-editor.org/rfc/rfc9068)）。设置后，令牌必须包含 `typ` 且值为其中之一。未设置时，只接受 `JWT` 或不含 `typ` 的令牌，以区分不同种类的令牌。

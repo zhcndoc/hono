@@ -68,6 +68,7 @@ verify(
   alg: 'HS256';
   issuer?: string | RegExp;
   aud?: string | string[] | RegExp;
+  typ?: string | string[];
 ): Promise<any>;
 
 ```
@@ -108,6 +109,10 @@ console.log(decodedPayload)
 
 用于 JWT 验证的预期受众。如果设置了此项，令牌必须包含 `aud` 声明，并且至少一个受众值必须匹配。
 
+#### <Badge type="info" text="可选" /> typ: `string | string[]`
+
+令牌预期使用的 `typ` 头部值，例如 OAuth 2.0 访问令牌的 `at+jwt`。若设置此选项，令牌必须使用其中一个值。未设置时，仅接受 `JWT` 或未提供 `typ` 的令牌。
+
 ## `decode()`
 
 This function decodes a JWT token without performing signature verification. It extracts and returns the header and payload from the token.
@@ -121,7 +126,7 @@ decode(token: string): { header: any; payload: any };
 ```ts
 import { decode } from 'hono/jwt'
 
-// Decode JWT token
+// Decode the JWT token
 const tokenToDecode =
   'eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJzdWIiOiAidXNlcjEyMyIsICJyb2xlIjogImFkbWluIn0.JxUwx6Ua1B0D1B0FtCrj72ok5cm1Pkmr_hL82sd7ELA'
 
@@ -140,6 +145,8 @@ console.log('Decoded Payload:', payload)
 The JWT token to decode.
 
 > The `decode` function allows you to inspect the header and payload of a JWT token _**without**_ verification. This can be useful for debugging or extracting information from JWT tokens.
+
+<a id="payload-validation"></a>
 
 ## Payload 验证
 
@@ -166,6 +173,8 @@ The JWT token to decode.
 - `JwtPayloadRequiresAud`：表示在配置了 `aud` 验证时，需要提供 `aud` 声明。
 - `JwtTokenAudience`：表示令牌的 `aud` 声明与期望的受众不匹配。
 - `JwtTokenSignatureMismatched`：表示令牌中的签名不匹配。
+
+<a id="supported-algorithmtypes"></a>
 
 ## 支持的算法类型
 

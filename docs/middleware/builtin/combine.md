@@ -20,7 +20,7 @@ import { some, every, except } from 'hono/combine'
 ```ts
 import { Hono } from 'hono'
 import { bearerAuth } from 'hono/bearer-auth'
-import { getConnInfo } from 'hono/cloudflare-workers'
+import { getConnInfo } from '@hono/cloudflare-workers'
 import { every, some } from 'hono/combine'
 import { ipRestriction } from 'hono/ip-restriction'
 import { rateLimit } from '@/my-rate-limit'
@@ -34,7 +34,7 @@ app.use(
       ipRestriction(getConnInfo, { allowList: ['192.168.0.2'] }),
       bearerAuth({ token })
     ),
-    // 如果两个条件都满足，rateLimit 将不会执行。
+    // If both conditions are met, rateLimit will not execute.
     rateLimit()
   )
 )

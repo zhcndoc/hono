@@ -15,7 +15,7 @@ import { ipRestriction } from 'hono/ip-restriction'
 
 ```ts
 import { Hono } from 'hono'
-import { getConnInfo } from 'hono/bun'
+import { getConnInfo } from '@hono/bun'
 import { ipRestriction } from 'hono/ip-restriction'
 
 const app = new Hono()
@@ -34,7 +34,7 @@ app.get('/', (c) => c.text('Hello Hono!'))
 将适合您环境的 [ConnInfo 辅助函数](/docs/helpers/conninfo) 中的 `getConninfo` 作为 `ipRestriction` 的第一个参数传递。例如，对于 Deno，看起来像这样：
 
 ```ts
-import { getConnInfo } from 'hono/deno'
+import { getConnInfo } from '@hono/deno'
 import { ipRestriction } from 'hono/ip-restriction'
 
 //...
@@ -62,6 +62,19 @@ app.use(
 - `::1` - 静态 IP 地址
 - `::1/10` - CIDR 表示法
 - `*` - 所有地址
+
+### 函数 {#function}
+
+规则也可以是函数。它接收含客户端 `addr` 与 `type`（`'IPv4'` 或 `'IPv6'`）的对象，地址匹配时返回 `true`。函数规则可以和字符串规则出现在同一个列表中，适合不仅依据地址范围判断的场景，例如在其他位置维护的允许列表：
+
+```ts
+app.use(
+  '*',
+  ipRestriction(getConnInfo, {
+    allowList: ['127.0.0.1', ({ addr }) => isAllowed(addr)],
+  })
+)
+```
 
 ## 错误处理
 

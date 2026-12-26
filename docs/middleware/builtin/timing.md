@@ -82,7 +82,7 @@ app.use(
 
 是否应将计时信息添加到头中。默认为 `true`。
 
-### <Badge type="info" text="可选" /> totalDescription: `boolean`
+### <Badge type="info" text="可选" /> totalDescription: `string`
 
 总响应时间的描述。默认为 `Total Response Time`。
 

@@ -1,12 +1,14 @@
 # Factory 助手
 
-Factory 助手提供了用于创建 Hono 组件（例如中间件）的实用函数。有时设置正确的 TypeScript 类型很困难，但这个助手让这一切变得更容易。
+工厂助手提供 `createFactory()`，可用同一个 `Env` 类型创建 Hono 应用、处理程序、中间件等组件。
+
+无需工厂即可定义处理程序或中间件，请使用[处理程序助手](/docs/helpers/handler)中的 `defineHandler()` 和 `defineMiddleware()`。
 
 ## 导入
 
 ```ts
 import { Hono } from 'hono'
-import { createFactory, createMiddleware } from 'hono/factory'
+import { createFactory } from 'hono/factory'
 ```
 
 ## `createFactory()`
@@ -45,53 +47,31 @@ const factory = createFactory({
 const app = factory.createApp() // `strict: false` is applied
 ```
 
-## `createMiddleware()`
+## `factory.defineHandler()`
 
-`createMiddleware()` 是 `factory.createMiddleware()` 的快捷方式。
-此函数将创建你的自定义中间件。
+`factory.defineHandler()` 等同于使用工厂 `Env` 类型的 `defineHandler()`。[`defineHandler()`](/docs/helpers/handler#definehandler) 的用法均适用。
 
 ```ts
-const messageMiddleware = createMiddleware(async (c, next) => {
-  await next()
-  c.res.headers.set('X-Message', 'Good morning!')
+const factory = createFactory<Env>()
+
+const getUser = factory.defineHandler((c) => {
+  return c.get('foo') // `string`
 })
+
+app.get('/users/:id', getUser)
 ```
 
-提示：如果你想获取像 `message` 这样的参数，你可以像下面这样将其创建为一个函数。
+## `factory.defineMiddleware()`
+
+`factory.defineMiddleware()` 等同于使用工厂 `Env` 类型的 [`defineMiddleware()`](/docs/helpers/handler#definemiddleware)。
 
 ```ts
-const messageMiddleware = (message: string) => {
-  return createMiddleware(async (c, next) => {
-    await next()
-    c.res.headers.set('X-Message', message)
-  })
-}
+const factory = createFactory<Env>()
 
-app.use(messageMiddleware('Good evening!'))
-```
-
-## `factory.createHandlers()`
-
-`createHandlers()` 有助于在与 `app.get('/')` 不同的地方定义处理程序。
-
-```ts
-import { createFactory } from 'hono/factory'
-import { logger } from 'hono/logger'
-
-// ...
-
-const factory = createFactory()
-
-const middleware = factory.createMiddleware(async (c, next) => {
+const middleware = factory.defineMiddleware(async (c, next) => {
   c.set('foo', 'bar')
   await next()
 })
-
-const handlers = factory.createHandlers(logger(), middleware, (c) => {
-  return c.json(c.var.foo)
-})
-
-app.get('/api', ...handlers)
 ```
 
 ## `factory.createApp()`
@@ -101,7 +81,7 @@ app.get('/api', ...handlers)
 如果你的应用程序是这样的，你必须在两个地方设置 `Env`：
 
 ```ts
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 type Env = {
   Variables: {
@@ -109,11 +89,11 @@ type Env = {
   }
 }
 
-// 1. 将 `Env` 设置给 `new Hono()`
+// 1. Set the `Env` to `new Hono()`
 const app = new Hono<Env>()
 
-// 2. 将 `Env` 设置给 `createMiddleware()`
-const mw = createMiddleware<Env>(async (c, next) => {
+// 2. Set the `Env` to `defineMiddleware()`
+const mw = defineMiddleware<Env>(async (c, next) => {
   await next()
 })
 
@@ -127,13 +107,13 @@ import { createFactory } from 'hono/factory'
 
 // ...
 
-// 将 `Env` 设置给 `createFactory()`
+// Set the `Env` to `createFactory()`
 const factory = createFactory<Env>()
 
 const app = factory.createApp()
 
-// factory 也有 `createMiddleware()`
-const mw = factory.createMiddleware(async (c, next) => {
+// factory also has `defineMiddleware()`
+const mw = factory.defineMiddleware(async (c, next) => {
   await next()
 })
 ```
@@ -172,4 +152,38 @@ app.post('/posts', (c) => {
   c.var.db.insert()
   // ...
 })
+```
+
+## `createMiddleware()`
+
+**`createMiddleware()` 已弃用**。请改用 `hono/handler` 中的 [`defineMiddleware()`](/docs/helpers/handler#definemiddleware)。它只是改名后的同一个函数，`factory.createMiddleware()` 等同于 `factory.defineMiddleware()`。
+
+```ts
+// Before
+const mw = createMiddleware(async (c, next) => {
+  await next()
+})
+
+// After
+const mw = defineMiddleware(async (c, next) => {
+  await next()
+})
+```
+
+## `factory.createHandlers()`
+
+**`factory.createHandlers()` 已弃用**。请改用 [`defineHandler()`](/docs/helpers/handler#definehandler)，并将中间件传在处理程序之前。
+
+```ts
+// Before
+const handlers = factory.createHandlers(logger(), middleware, (c) => {
+  return c.json(c.var.foo)
+})
+app.get('/api', ...handlers)
+
+// After
+const handler = factory.defineHandler(logger(), middleware, (c) => {
+  return c.json(c.var.foo)
+})
+app.get('/api', handler)
 ```

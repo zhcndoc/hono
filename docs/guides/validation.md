@@ -53,7 +53,7 @@ app.post(
 ::: warning
 当你验证 `json` 或 `form` 时，请求 _必须_ 包含匹配的 `content-type` 请求头（例如，对于 `json` 为 `Content-Type: application/json`）。否则，请求体将无法被解析，你在回调中接收到的值将是一个空对象（`{}`）。
 
-在使用 [`app.request()`](../api/request.md) 进行测试时，设置 `content-type` 请求头很重要。
+使用 [`app.request()`](../api/request) 测试时，请务必设置 `content-type` 请求头。
 
 给定这样一个应用。
 
@@ -158,6 +158,7 @@ app.post(
   (c) => {
     //...
   }
+)
 ```
 
 ## 使用 Zod

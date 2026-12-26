@@ -76,7 +76,7 @@ app.get('/', (c) => {
 
 ### 可用的运行时键
 
-以下是可用的运行时键，不可用的运行时键所对应的运行时可能会被支持并标记为 `other`，其中一些灵感来自 [WinterCG 的运行时键](https://runtime-keys.proposal.wintercg.org/)：
+下列运行时键可用。未列出的运行时可能也受支持，并被标记为 `other`。部分键参考了 [WinterTC 的运行时键](https://runtime-keys.proposal.wintertc.org/)：
 
 - `workerd` - Cloudflare Workers
 - `deno`

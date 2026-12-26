@@ -140,15 +140,15 @@ bun run deploy
 import { buildFire } from '@fastly/hono-fastly-compute'
 
 const fire = buildFire({
-  siteData: 'KVStore:site-data', // 我有一个名为 "site-data" 的 KV Store
+  siteData: 'KVStore:site-data', // I have a KV Store named "site-data"
 })
 
 const app = new Hono<{ Bindings: typeof fire.Bindings }>()
 
 app.put('/upload/:key', async (c, next) => {
-  // 例如，访问 KV Store
+  // e.g., Access the KV Store
   const key = c.req.param('key')
-  await c.env.siteData.put(key, c.req.body)
+  await c.env.siteData.put(key, c.req.raw.body)
   return c.text(`Put ${key} successfully!`)
 })
 

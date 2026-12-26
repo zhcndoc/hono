@@ -133,7 +133,7 @@ const routes: (Route & { name: string })[] = [
 **Hono 是最快的**，与其他 Cloudflare Workers 路由相比。
 
 - 机器：Apple MacBook Pro, 32 GiB, M1 Pro
-- 脚本：[benchmarks/handle-event](https://github.com/honojs/hono/tree/main/benchmarks/handle-event)
+- 脚本：[benchmarks/handle-event](https://github.com/honojs/hono/tree/29a3f73fd5ebab6c96c08e0607e801efa99bb954/benchmarks/handle-event)
 
 ```
 Hono x 402,820 ops/sec ±4.78% (80 runs sampled)
@@ -149,7 +149,7 @@ Fastest is Hono
 **Hono 是最快的**，与其他 Deno 框架相比。
 
 - 机器：Apple MacBook Pro, 32 GiB, M1 Pro, Deno v1.22.0
-- 脚本：[benchmarks/deno](https://github.com/honojs/hono/tree/main/benchmarks/deno)
+- 脚本：[benchmarks/deno](https://github.com/honojs/hono/tree/29a3f73fd5ebab6c96c08e0607e801efa99bb954/benchmarks/deno)
 - 方法：`bombardier --fasthttp -d 10s -c 100 'http://localhost:8000/user/lookup/username/foo'`
 
 | 框架 |   版本    |                  结果 |

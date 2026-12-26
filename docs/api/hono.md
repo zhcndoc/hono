@@ -24,7 +24,7 @@ export default app // 用于 Cloudflare Workers 或 Bun
 - app.**basePath**(path)
 - app.**notFound**(handler)
 - app.**onError**(err, handler)
-- app.**mount**(path, anotherApp)
+- app.**mount**(path, anotherApp, \[options\])
 - app.**fire**()
 - app.**fetch**(request, env, event)
 - app.**request**(path, options)
@@ -69,7 +69,7 @@ app.onError((err, c) => {
 ## fire()
 
 ::: warning
-**`app.fire()` 已弃用**。请改用 `hono/service-worker` 中的 `fire()`。详见 [Service Worker 文档](/docs/getting-started/service-worker)。
+**`app.fire()` 已弃用**。请改用 `@hono/service-worker` 中的 `fire()`。详见 [Service Worker 文档](/docs/getting-started/service-worker)。
 :::
 
 `app.fire()` 自动添加一个全局 `fetch` 事件监听器。
@@ -161,6 +161,10 @@ test('POST /message is ok', async () => {
 
 ## mount()
 
+::: warning
+**`app.mount()` 已弃用**。请改用[挂载中间件](/docs/middleware/builtin/mount)。
+:::
+
 `mount()` 允许你将使用其他框架构建的应用挂载到你的 Hono 应用中。
 
 ```ts
@@ -178,6 +182,30 @@ const app = new Hono()
 
 // 挂载！
 app.mount('/itty-router', ittyRouter.handle)
+```
+
+默认情况下，`mount()` 会传入一个新的 `Request`，其中的 URL 已去除挂载路径。可提供 `replaceRequest` 函数来控制传给被挂载应用的 `Request`：
+
+```ts twoslash
+import { Hono } from 'hono'
+const app = new Hono()
+const handler = (request: Request) => new Response(request.url)
+// ---cut---
+app.mount('/app', handler, {
+  replaceRequest: (originalRequest) => originalRequest,
+})
+```
+
+如果需要原样传递原始 `Request`，可将 `replaceRequest` 设置为 `false`，这是上方函数的简写：
+
+```ts twoslash
+import { Hono } from 'hono'
+const app = new Hono()
+const handler = (request: Request) => new Response(request.url)
+// ---cut---
+app.mount('/app', handler, {
+  replaceRequest: false,
+})
 ```
 
 ## 严格模式

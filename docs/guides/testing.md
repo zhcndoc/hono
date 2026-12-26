@@ -8,7 +8,7 @@
 在本节中，让我们使用 Cloudflare Workers 和 [Vitest] 进行测试。
 
 ::: tip
-Cloudflare 推荐使用 [Vitest] 配合 [@cloudflare/vitest-pool-workers](https://www.npmjs.com/package/@cloudflare/vitest-pool-workers)。有关更多详细信息，请参阅 Cloudflare Workers 文档中的 [Vitest 集成](https://developers.cloudflare.com/workers/testing/vitest-integration/)。
+Cloudflare 推荐搭配使用 [Vitest](https://www.npmjs.com/package/@cloudflare/vitest-plugin) 和 [@cloudflare/vitest-plugin](https://developers.cloudflare.com/workers/testing/vitest-integration/)。详见 Cloudflare Workers 文档中的 [Vitest 集成]。
 :::
 
 ## 请求和响应
@@ -121,7 +121,7 @@ test('POST /posts', async () => {
 
 ## 环境变量
 
-为了在测试中设置 `c.env`，您可以将其作为第 3 个参数传递给 `app.request`。这对于模拟 [Cloudflare Workers 绑定](https://hono.dev/getting-started/cloudflare-workers#bindings) 之类的值很有用：
+若要在测试中设置 `c.env`，可将其作为 `app.request` 的第三个参数传入。这适合模拟 [Cloudflare Workers 绑定](/docs/getting-started/cloudflare-workers#bindings)等值：
 
 ```ts
 const MOCK_ENV = {

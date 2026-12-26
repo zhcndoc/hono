@@ -33,12 +33,21 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
         text: 'Cloudflare Workers',
         link: '/docs/getting-started/cloudflare-workers',
       },
-      {
-        text: 'Cloudflare Workers + Vite',
-        link: '/docs/getting-started/cloudflare-workers-vite',
-      },
-      { text: 'Deno', link: '/docs/getting-started/deno' },
+      { text: 'Node.js', link: '/docs/getting-started/nodejs' },
       { text: 'Bun', link: '/docs/getting-started/bun' },
+      { text: 'Deno', link: '/docs/getting-started/deno' },
+      {
+        text: 'AWS Lambda Event Functions',
+        link: '/docs/getting-started/aws-lambda',
+      },
+      {
+        text: 'AWS Lambda Web Functions',
+        link: '/docs/getting-started/aws-lambda-web-functions',
+      },
+      {
+        text: 'Lambda@Edge',
+        link: '/docs/getting-started/lambda-edge',
+      },
       {
         text: 'Fastly Compute',
         link: '/docs/getting-started/fastly',
@@ -47,28 +56,29 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
       { text: 'Next.js', link: '/docs/getting-started/nextjs' },
       { text: 'Netlify', link: '/docs/getting-started/netlify' },
       {
-        text: 'AWS Lambda',
-        link: '/docs/getting-started/aws-lambda',
+        text: 'Google Cloud Run',
+        link: '/docs/getting-started/google-cloud-run',
       },
-      {
-        text: 'Lambda@Edge',
-        link: '/docs/getting-started/lambda-edge',
-      },
+      { text: 'Fly.io', link: '/docs/getting-started/flyio' },
       {
         text: 'Azure Functions',
         link: '/docs/getting-started/azure-functions',
-      },
-      {
-        text: 'Google Cloud Run',
-        link: '/docs/getting-started/google-cloud-run',
       },
       {
         text: 'Supabase Functions',
         link: '/docs/getting-started/supabase-functions',
       },
       {
+        text: 'Prisma Compute',
+        link: '/docs/getting-started/prisma-compute',
+      },
+      {
         text: '阿里云函数计算',
         link: '/docs/getting-started/ali-function-compute',
+      },
+      {
+        text: '腾讯云 CloudBase',
+        link: '/docs/getting-started/cloudbase',
       },
       {
         text: 'WebAssembly',
@@ -78,7 +88,6 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
         text: 'Service Worker',
         link: '/docs/getting-started/service-worker',
       },
-      { text: 'Node.js', link: '/docs/getting-started/nodejs' },
     ],
   },
   {
@@ -97,6 +106,10 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
     text: '指南',
     collapsed: true,
     items: [
+      {
+        text: '迁移到 v5',
+        link: '/docs/guides/migrating-to-v5',
+      },
       { text: '创建 Hono', link: '/docs/guides/create-hono' },
       { text: '中间件', link: '/docs/guides/middleware' },
       { text: '辅助工具', link: '/docs/guides/helpers' },
@@ -108,6 +121,7 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
         text: '客户端组件',
         link: '/docs/guides/jsx-dom',
       },
+      { text: '信号', link: '/docs/guides/jsx-signal' },
       { text: '测试', link: '/docs/guides/testing' },
       {
         text: '验证',
@@ -142,6 +156,7 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
       { text: 'css', link: '/docs/helpers/css' },
       { text: '开发', link: '/docs/helpers/dev' },
       { text: '工厂', link: '/docs/helpers/factory' },
+      { text: '处理程序', link: '/docs/helpers/handler' },
       { text: 'html', link: '/docs/helpers/html' },
       { text: 'JWT', link: '/docs/helpers/jwt' },
       { text: '代理', link: '/docs/helpers/proxy' },
@@ -194,9 +209,14 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
       { text: '日志', link: '/docs/middleware/builtin/logger' },
       { text: '语言', link: '/docs/middleware/builtin/language' },
       {
+        text: '方法不允许',
+        link: '/docs/middleware/builtin/method-not-allowed',
+      },
+      {
         text: '方法覆盖',
         link: '/docs/middleware/builtin/method-override',
       },
+      { text: '挂载', link: '/docs/middleware/builtin/mount' },
       {
         text: '格式化 JSON',
         link: '/docs/middleware/builtin/pretty-json',
@@ -222,9 +242,11 @@ const sidebars = (): DefaultTheme.SidebarItem[] => [
     ],
   },
   {
-    text: '大语言模型',
+    text: '编程智能体',
     collapsed: true,
     items: [
+      { text: '概览', link: '/docs/agents/' },
+      { text: 'Hono CLI', link: '/docs/agents/cli' },
       {
         text: '文档列表',
         link: '/llms.txt',
@@ -299,7 +321,7 @@ export const sidebarsExamples = (): DefaultTheme.SidebarItem[] => [
         link: '/examples/hono-docs',
       },
       {
-        text: 'InferDI (Dependency Injection)',
+        text: 'InferDI（依赖注入）',
         link: '/examples/inferdi',
       },
     ],
@@ -334,6 +356,14 @@ export const sidebarsExamples = (): DefaultTheme.SidebarItem[] => [
       {
         text: 'Cloudflare 上的 Prisma',
         link: '/examples/prisma',
+      },
+      {
+        text: 'Cloudflare 上的 Drizzle',
+        link: '/examples/drizzle',
+      },
+      {
+        text: 'Cloudflare 上的 Reylo',
+        link: '/examples/reylo',
       },
       {
         text: 'Better Auth',
@@ -494,7 +524,10 @@ export default defineConfig({
         },
       ])
     }
-    if (relativePath.startsWith('docs/') || relativePath.startsWith('examples/')) {
+    if (
+      relativePath.startsWith('docs/') ||
+      relativePath.startsWith('examples/')
+    ) {
       head.push([
         'link',
         {

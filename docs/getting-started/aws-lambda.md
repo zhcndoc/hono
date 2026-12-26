@@ -1,9 +1,17 @@
-# AWS Lambda
+# AWS Lambda Event Functions
 
 AWS Lambda 是 Amazon Web Services 提供的无服务器平台。
 您可以响应事件运行代码，它会自动为您管理底层计算资源。
 
 Hono 可以在 AWS Lambda 的 Node.js 18+ 环境中运行。
+
+AWS Lambda 现在提供两种函数：
+
+- **[Event Functions](https://docs.aws.amazon.com/lambda/latest/dg/lambda-functions-chapter.html)** 是原来的 Lambda 函数，AWS 在引入 Web Functions 时将其更名。本指南介绍如何通过 `@hono/aws-lambda` 适配器使用 Event Functions。
+- **[Web Functions](https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html)** 运行标准 HTTP 服务器。参阅 [AWS Lambda Web Functions](/docs/getting-started/aws-lambda-web-functions)。
+
+对于 Web 应用和 API 等直接接收并响应 HTTP 流量的工作负载，AWS 推荐使用 Web Functions。Event Functions 仍可处理 HTTP 请求，无需迁移。并发、计费和端点等方面也有差异，请查阅 AWS 文档。
+:::
 
 ## 1. 设置
 
@@ -19,7 +27,7 @@ Hono 可以在 AWS Lambda 的 Node.js 18+ 环境中运行。
 mkdir my-app
 cd my-app
 cdk init app -l typescript
-npm i hono
+npm i hono @hono/aws-lambda
 npm i -D esbuild
 mkdir lambda
 touch lambda/index.ts
@@ -29,7 +37,7 @@ touch lambda/index.ts
 mkdir my-app
 cd my-app
 cdk init app -l typescript
-yarn add hono
+yarn add hono @hono/aws-lambda
 yarn add -D esbuild
 mkdir lambda
 touch lambda/index.ts
@@ -39,7 +47,7 @@ touch lambda/index.ts
 mkdir my-app
 cd my-app
 cdk init app -l typescript
-pnpm add hono
+pnpm add hono @hono/aws-lambda
 pnpm add -D esbuild
 mkdir lambda
 touch lambda/index.ts
@@ -49,7 +57,7 @@ touch lambda/index.ts
 mkdir my-app
 cd my-app
 cdk init app -l typescript
-bun add hono
+bun add hono @hono/aws-lambda
 bun add -D esbuild
 mkdir lambda
 touch lambda/index.ts
@@ -63,7 +71,7 @@ touch lambda/index.ts
 
 ```ts
 import { Hono } from 'hono'
-import { handle } from 'hono/aws-lambda'
+import { handle } from '@hono/aws-lambda'
 
 const app = new Hono()
 
@@ -128,8 +136,8 @@ app.get('/binary', async (c) => {
 
 ```ts
 import { Hono } from 'hono'
-import type { LambdaEvent, LambdaContext } from 'hono/aws-lambda'
-import { handle } from 'hono/aws-lambda'
+import type { LambdaEvent, LambdaContext } from '@hono/aws-lambda'
+import { handle } from '@hono/aws-lambda'
 
 type Bindings = {
   event: LambdaEvent
@@ -154,8 +162,8 @@ export const handler = handle(app)
 
 ```ts
 import { Hono } from 'hono'
-import type { LambdaEvent } from 'hono/aws-lambda'
-import { handle } from 'hono/aws-lambda'
+import type { LambdaEvent } from '@hono/aws-lambda'
+import { handle } from '@hono/aws-lambda'
 
 type Bindings = {
   event: LambdaEvent
@@ -177,8 +185,8 @@ export const handler = handle(app)
 
 ```ts
 import { Hono } from 'hono'
-import type { ApiGatewayRequestContext } from 'hono/aws-lambda'
-import { handle } from 'hono/aws-lambda'
+import type { ApiGatewayRequestContext } from '@hono/aws-lambda'
+import { handle } from '@hono/aws-lambda'
 
 type Bindings = {
   requestContext: ApiGatewayRequestContext
@@ -209,7 +217,7 @@ fn.addFunctionUrl({
 
 ```ts
 import { Hono } from 'hono'
-import { streamHandle } from 'hono/aws-lambda'
+import { streamHandle } from '@hono/aws-lambda'
 import { streamText } from 'hono/streaming'
 
 const app = new Hono()

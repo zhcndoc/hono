@@ -67,19 +67,22 @@ bun i
 
 ```ts
 import { Hono } from 'hono'
-import { handle } from 'hono/vercel'
+import { handle } from '@hono/vercel'
 
 const app = new Hono().basePath('/api')
 
 app.get('/hello', (c) => {
   return c.json({
-    message: '你好，Next.js！',
+    message: 'Hello Next.js!',
   })
 })
 
 export const GET = handle(app)
+
 export const POST = handle(app)
 ```
+
+`handle` 来自起始模板已安装的 `@hono/vercel` 软件包。对于现有项目，可用 `npm i @hono/vercel` 安装。
 
 ## 3. 运行
 

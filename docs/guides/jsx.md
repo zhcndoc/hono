@@ -181,6 +181,14 @@ app.get('/foo', (c) => {
 })
 ```
 
+## URL 属性 {#url-attributes}
+
+属性值会被转义，但 URL 不会经过验证。`href`、`src`、`action` 或 `formAction` 中的 `javascript:alert(1)` 等值会原样渲染。
+
+::: warning
+如果 URL 来自用户输入，请在将其传给属性前检查 URL 的协议。
+:::
+
 ## 记忆化
 
 通过使用 `memo` 记忆计算后的字符串来优化你的组件：

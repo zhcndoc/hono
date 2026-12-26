@@ -36,6 +36,8 @@ const route = app.post(
 )
 ```
 
+> [!TIP](https://github.com/honojs/middleware/tree/main/packages/standard-validator) [Standard Schema 验证器]也适用，因此可以使用 Valibot 等任意 Standard Schema 库。
+
 然后，导出类型以便与客户端共享 API 规范。
 
 ```ts
@@ -508,13 +510,12 @@ console.log(url.pathname) // `/api/posts/123`
 你可以将基础 URL 作为第二个类型参数传递给 `hc` 以获得更精确的 URL 类型：
 
 ```ts
-const client = hc<typeof route, 'http://localhost:8787'>(
-  'http://localhost:8787/'
-)
+const baseUrl = 'http://localhost:8787/'
+const client = hc<typeof route, typeof baseUrl>(baseUrl)
 
 const url = client.api.posts.$url()
-// url 是带有精确类型信息的 TypedURL
-// 包括协议、主机和路径
+// url is TypedURL with precise type information
+// including protocol, host, and path
 ```
 
 当你想将 URL 用作 SWR 等库的类型安全键时，这很有用。
@@ -530,15 +531,15 @@ const route = app
 
 const client = hc<typeof route>('http://localhost:8787/')
 
-let path = client.api.posts.$path()
-console.log(path) // `/api/posts`
+const postsPath = client.api.posts.$path()
+console.log(postsPath) // `/api/posts`
 
-path = client.api.posts[':id'].$path({
+const postPath = client.api.posts[':id'].$path({
   param: {
     id: '123',
   },
 })
-console.log(path) // `/api/posts/123`
+console.log(postPath) // `/api/posts/123`
 ```
 
 您也可以传递查询参数：
@@ -694,6 +695,8 @@ const App = () => {
 export default App
 ```
 
+<a id="using-rpc-with-larger-applications"></a>
+
 ## 在大型应用中使用 RPC
 
 对于大型应用，例如 [构建大型应用](/docs/guides/best-practices#building-a-larger-application) 中提到的示例，您需要小心类型推断。
@@ -772,6 +775,8 @@ export const app = Hono<BlankEnv, BlankSchema, '/'>().get<
 
 不过，我们有一些技巧可以缓解这个问题。
 
+<a id="hono-version-mismatch"></a>
+
 #### Hono 版本不匹配
 
 如果您的后端与前端分离并位于不同的目录中，您需要确保 Hono 版本匹配。如果您在后端使用一个 Hono 版本，在前端使用另一个版本，将会遇到诸如 "_Type instantiation is excessively deep and possibly infinite_"（类型实例化过深且可能无限）之类的问题。
@@ -792,8 +797,9 @@ export const app = Hono<BlankEnv, BlankSchema, '/'>().get<
 import { app } from './app'
 import { hc } from 'hono/client'
 
-// 这是一个在编译时计算类型的技巧
-export type Client = ReturnType<typeof hc<typeof app>>
+// this is a trick to calculate the type when compiling
+const client = hc<typeof app>('')
+export type Client = typeof client
 
 export const hcWithType = (...args: Parameters<typeof hc>): Client =>
   hc<typeof app>(...args)
@@ -846,3 +852,42 @@ const booksClient = hc<typeof booksApp>('/books')
 ```
 
 这样，`tsserver` 就不需要一次性为所有路由实例化类型。
+
+### 返回 Promise 链的处理程序 {#handlers-that-return-a-promise-chain}
+
+直接返回 `.then()` 链会让处理程序丢失响应类型，因此客户端会推断为 `unknown`：
+
+```ts
+const app = new Hono().get('/', (c) =>
+  Promise.resolve({ hello: 'world' }).then((d) => c.json(d))
+)
+
+const client = hc<typeof app>('')
+const res = await client.index.$get()
+const data = await res.json() // unknown
+```
+
+这是 TypeScript 类型推断的限制，响应类型无法通过 `.then()` 链推断。请改用 `async` / `await`：
+
+```ts
+const app = new Hono().get('/', async (c) => {
+  const d = await Promise.resolve({ hello: 'world' })
+  return c.json(d)
+})
+
+const client = hc<typeof app>('')
+const res = await client.index.$get()
+const data = await res.json() // { hello: string }
+```
+
+如果必须使用链式调用，也可为 `then()` 标注类型：
+
+```ts
+import type { TypedResponse } from 'hono/types'
+
+const app = new Hono().get('/', (c) =>
+  Promise.resolve({ hello: 'world' }).then<
+    TypedResponse<{ hello: string }, 200, 'json'>
+  >((d) => c.json(d, 200))
+)
+```

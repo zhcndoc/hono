@@ -5,7 +5,7 @@
 该中间件仅验证以下请求：
 
 - 使用不安全的 HTTP 方法（非 GET、HEAD 或 OPTIONS）
-- 具有 HTML 表单可以发送的内容类型（`application/x-www-form-urlencoded`、`multipart/form-data` 或 `text/plain`）
+- 具有以下任一种内容类型：`application/x-www-form-urlencoded`、`multipart/form-data`、`text/plain` 或 `text/ping`
 
 不发送 `Origin` 标头的旧浏览器，或使用反向代理移除这些标头的环境，可能无法正常工作。在此类环境中，请使用其他 CSRF 令牌方法。
 
@@ -79,7 +79,7 @@ app.use(
 
 - **`string`**：单个允许的来源（例如 `'https://example.com'`）
 - **`string[]`**：允许的来源数组
-- **`Function`**：自定义处理函数 `(origin: string, context: Context) => boolean`，用于灵活的来源验证和绕过逻辑
+- **`Function`**：自定义处理程序 `(origin: string, context: Context) => boolean | Promise<boolean>`，用于灵活验证来源并处理例外情况
 
 **默认**：仅与请求 URL 同源
 
@@ -91,7 +91,7 @@ app.use(
 
 - **`string`**：单个允许的值（例如 `'same-origin'`）
 - **`string[]`**：允许的值数组（例如 `['same-origin', 'none']`）
-- **`Function`**：自定义处理函数 `(secFetchSite: string, context: Context) => boolean`，用于灵活验证
+- **`Function`**：自定义处理程序 `(secFetchSite: string, context: Context) => boolean | Promise<boolean>`，用于灵活验证
 
 **默认**：仅允许 `'same-origin'`
 

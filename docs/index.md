@@ -19,6 +19,8 @@ app.get('/', (c) => c.text('Hono!'))
 export default app
 ```
 
+<a id="quick-start"></a>
+
 ## 快速开始
 
 只需运行此命令：
@@ -47,13 +49,15 @@ deno init --npm hono@latest
 
 :::
 
+项目自带 `AGENTS.md` 和 [Hono CLI](/docs/agents/cli)，编程智能体可直接使用。参阅[面向编程智能体的 Hono](/docs/agents/)。
+
 ## 特性
 
 - **超快** 🚀 - 路由器 `RegExpRouter` 非常快。不使用线性循环。快。
 - **轻量级** 🪶 - `hono/tiny` 预设小于 14kB。Hono 零依赖，仅使用 Web 标准。
 - **多运行时** 🌍 - 适用于 Cloudflare Workers、Fastly Compute、Deno、Bun、AWS Lambda 或 Node.js。相同的代码可在所有平台上运行。
 - **功能齐全** 🔋 - Hono 拥有内置中间件、自定义中间件、第三方中间件和辅助函数。功能齐全。
-- **愉快的开发体验** 😃 - 超级清晰的 API。一流的 TypeScript 支持。现在，我们拥有了“类型”。
+- **出色的开发体验** 😃：简洁的 API 和一流的 TypeScript 支持。用 create-hono 创建项目后，编程智能体即可工作。
 
 ## 用例
 
@@ -71,15 +75,16 @@ Hono 是一个类似于 Express 的简单 Web 应用框架，不含前端。
 ## 谁在使用 Hono？
 
 | 项目                                                                             | 平台               | 用途？                                                                                                      |
-| -------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------- |
 | [cdnjs](https://cdnjs.com)                                                       | Cloudflare Workers | 一个免费开源的 CDN 服务。_Hono 用于 API 服务器_。                                                             |
 | [Cloudflare D1](https://www.cloudflare.com/developer-platform/d1/)               | Cloudflare Workers | 无服务器 SQL 数据库。_Hono 用于内部 API 服务器_。                                                               |
-| [Cloudflare Workers KV](https://www.cloudflare.com/developer-platform/workers-kv/) | Cloudflare Workers | 无服务器键值数据库。_Hono 用于内部 API 服务器_。                                                                |
+| [Cloudflare Workers KV](https://developers.cloudflare.com/kv/) | Cloudflare Workers | 无服务器键值数据库。_Hono 用于内部 API 服务器_。 |
 | [BaseAI](https://baseai.dev)                                                     | Local AI Server    | 带有记忆的无服务器 AI 代理管道。一个用于 Web 的开源代理 AI 框架。_使用 Hono 的 API 服务器_。                     |
 | [Unkey](https://unkey.dev)                                                       | Cloudflare Workers | 一个开源的 API 认证和授权平台。_Hono 用于 API 服务器_。                                                         |
 | [OpenStatus](https://openstatus.dev)                                             | Bun                | 一个开源的网站和 API 监控平台。_Hono 用于 API 服务器_。                                                         |
 | [Deno Benchmarks](https://deno.com/benchmarks)                                   | Deno               | 一个基于 V8 构建的安全 TypeScript 运行时。_Hono 用于基准测试_。                                                 |
 | [Clerk](https://clerk.com)                                                       | Cloudflare Workers | 一个开源的用户管理平台。_Hono 用于 API 服务器_。                                                                |
+| [PostHog](https://posthog.com) | Node.js | 构建可自主运行的产品的开源平台。_Hono 用于 MCP 服务器_。 |
 
 以及以下项目。
 
